@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Meu Diário de Trading</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#172235;--muted:#738096;--line:#e5eaf0;--navy:#101827;--green:#138a68;--red:#d34b58;--gold:#d8a84e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}
+header{background:linear-gradient(120deg,#101827,#1d3045);color:#fff;padding:27px max(18px,calc((100% - 1120px)/2)) 23px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.eyebrow{font-size:11px;letter-spacing:.16em;color:#9fb2c8;font-weight:800}.brand{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.04em;margin:4px 0}.sub{color:#bdc9d7;font-size:13px}
+.wrap{max-width:1120px;margin:22px auto;padding:0 16px 50px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}.toolbar .spacer{flex:1}
+button,select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}button{cursor:pointer;font-weight:700}.primary{background:var(--green);color:white;border-color:var(--green)}.darkbtn{background:#25374d;color:white;border-color:#25374d}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:15px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px #17223508}.card{padding:15px}.kicker{color:var(--muted);font-size:11px;font-weight:800}.value{font-size:clamp(20px,3vw,27px);font-weight:800;letter-spacing:-.03em;margin-top:5px;font-variant-numeric:tabular-nums}.positive{color:var(--green)}.negative{color:var(--red)}
+.panel{padding:17px;margin:14px 0}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}h2{font-size:17px;margin:0;letter-spacing:-.02em}.muted{color:var(--muted);font-size:12px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.month{font-weight:800;font-size:19px}.monthnav{display:flex;gap:6px}.monthnav button{padding:7px 12px}.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekday{text-align:center;color:var(--muted);font-size:11px;font-weight:800;padding:7px 0}.calday{min-height:94px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:8px;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:5px;transition:.12s}.calday:hover{border-color:var(--green);transform:translateY(-1px)}.calday.out{opacity:.38;background:#f8f9fb}.calday.today{outline:2px solid #138a6870}.calday.selected{border:2px solid var(--green);background:#f0faf6;padding:7px}.num{font-size:12px;font-weight:800}.amount{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mark{font-size:10px;color:var(--muted)}.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;background:#aeb8c5}.dot.win{background:var(--green)}.dot.loss{background:var(--red)}.dot.note{background:var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}.legend span{display:flex;align-items:center;gap:5px}
+.editor{scroll-margin-top:15px}.editor-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.editor-date{font-size:18px;font-weight:800}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:11px;color:var(--muted);font-weight:800}input,textarea,select{width:100%;min-width:0}textarea{resize:vertical;min-height:72px}input:focus,textarea:focus,select:focus{outline:2px solid #138a6830;border-color:var(--green)}
+canvas{width:100%;height:220px;display:block}.footer{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.notice{background:#fff8e9;border:1px solid #f2e1b8;padding:12px 14px;border-radius:12px;color:#745b25;font-size:12px;margin-top:14px}
+@media(max-width:650px){.cards{grid-template-columns:repeat(2,1fr)}.calday{min-height:75px;padding:6px 4px}.calday.selected{padding:5px 3px}.amount{font-size:10px}.mark{font-size:9px}.weekdays,.calendar{gap:3px}.top{align-items:flex-start;flex-direction:column}.fields{gap:9px}.wrap{padding:0 10px 35px}}
+@media print{.toolbar,.monthnav,.footer,.notice{display:none}.wrap{margin:0}.panel,.card{box-shadow:none}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="eyebrow">TRADING JOURNAL · PERFORMANCE</div><div class="brand">Meu Diário de Trading</div><div class="sub">Seu calendário de operações, resultados e evolução.</div></div><div class="sub">CLIQUE EM QUALQUER DIA PARA ABRIR SEU DIÁRIO</div></div></header>
+<main class="wrap">
+<div class="toolbar">
+<label for="currency">MOEDA</label><select id="currency"><option value="USD">USD ($)</option><option value="BRL">BRL (R$)</option></select>
+<div class="spacer"></div><button id="export" class="darkbtn">Exportar backup</button><button id="importBtn">Importar backup</button><input id="importFile" type="file" accept="application/json" hidden><button onclick="window.print()">Imprimir</button>
+</div>
+<section class="cards">
+<div class="card"><div class="kicker">RESULTADO DO MÊS</div><div class="value" id="monthly">$0.00</div></div>
+<div class="card"><div class="kicker">RESULTADO ACUMULADO</div><div class="value" id="balance">$0.00</div></div>
+<div class="card"><div class="kicker">DIAS POSITIVOS</div><div class="value positive" id="wins">0</div></div>
+<div class="card"><div class="kicker">DIAS NEGATIVOS</div><div class="value negative" id="losses">0</div></div>
+</section>
+<section class="panel">
+<div class="calendar-head"><div><div class="kicker">CALENDÁRIO DE TRADING</div><div class="month" id="monthLabel"></div></div><div class="monthnav"><button id="prev" aria-label="Mês anterior">‹</button><button id="today">Hoje</button><button id="next" aria-label="Próximo mês">›</button></div></div>
+<div class="weekdays"><div class="weekday">SEG</div><div class="weekday">TER</div><div class="weekday">QUA</div><div class="weekday">QUI</div><div class="weekday">SEX</div><div class="weekday">SÁB</div><div class="weekday">DOM</div></div>
+<div class="calendar" id="calendar"></div>
+<div class="legend"><span><i class="dot win"></i>Dia positivo</span><span><i class="dot loss"></i>Dia negativo</span><span><i class="dot note"></i>Com anotações</span><span>Fim de semana incluído</span></div>
+</section>
+<section class="panel">
+<div class="panelhead"><div><h2>Curva de crescimento</h2><div class="muted">Resultado acumulado dos dias registrados neste mês.</div></div></div><canvas id="chart" width="1000" height="250"></canvas>
+</section>
+<section class="panel editor" id="editor">
+<div class="panelhead"><div><div class="kicker">DIÁRIO DO DIA SELECIONADO</div><div class="editor-date" id="selectedLabel">Selecione um dia no calendário</div></div><span class="muted" id="savedState">Edição local</span></div>
+<div class="fields">
+<div class="field"><label>RESULTADO LÍQUIDO (<span id="currencyLabel">USD</span>)</label><input id="result" type="number" step="0.01" placeholder="Ex.: 150 ou -50"></div>
+<div class="field"><label>ATIVO</label><input id="asset" placeholder="NQ, WIN, XAUUSD..."></div>
+<div class="field"><label>NÚMERO DE OPERAÇÕES</label><input id="trades" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>ACERTOS / ERROS</label><div style="display:flex;gap:7px"><input id="winsDay" type="number" min="0" placeholder="Acertos"><input id="lossesDay" type="number" min="0" placeholder="Erros"></div></div>
+<div class="field full"><label>ESTRATÉGIA / SETUP</label><input id="setup" placeholder="Ex.: ICT, SMC, rompimento, reversão..."></div>
+<div class="field full"><label>COMO FOI MEU TRADE?</label><textarea id="notes" placeholder="Contexto, entradas, saídas e leitura do mercado..."></textarea></div>
+<div class="field full"><label>ACERTOS — O QUE FIZ BEM?</label><textarea id="good" placeholder="Ex.: respeitei o plano, esperei confirmação..."></textarea></div>
+<div class="field full"><label>ERROS — O QUE PRECISO CORRIGIR?</label><textarea id="bad" placeholder="Ex.: entrei por impulso, aumentei o lote..."></textarea></div>
+<div class="field full"><label>APRENDIZADO DO DIA</label><textarea id="lesson" placeholder="O que vou levar para o próximo pregão?"></textarea></div>
+</div>
+<div class="footer"><button class="primary" id="saveDay">Salvar este dia</button><button id="clearDay">Limpar este dia</button></div>
+</section>
+<div class="notice"><b>Privacidade e backup:</b> o link do site é público, mas os registros ficam salvos apenas no navegador e aparelho em que você os inserir. Não são sincronizados automaticamente entre dispositivos. Exporte backups regularmente para não perder seus registros.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), fields=['result','asset','trades','winsDay','lossesDay','setup','notes','good','bad','lesson'];
+let records={},selected=new Date(),view=new Date(),currency='USD';
+const pad=n=>String(n).padStart(2,'0'),key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey=k=>{let [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+function fmt(n){return new Intl.NumberFormat('pt-BR',{style:'currency',currency}).format(n||0)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function migrate(old){let out={};for(let [wk,arr] of Object.entries(old||{})){if(!Array.isArray(arr))continue;let monday=parseKey(wk);arr.forEach((r,i)=>{let dt=new Date(monday);dt.setDate(dt.getDate()+i);let k=key(dt);out[k]={result:r.result??'',asset:r.asset??'',trades:r.operations??'',winsDay:r.wins??'',lossesDay:r.losses??'',setup:'',notes:r.notes??'',good:r.errors??'',bad:r.lessons??'',lesson:''}})}return out}
+function load(){try{let raw=JSON.parse(localStorage.getItem('tradingJournalCalendarV2')||'null');if(raw){records=raw;return}let old=JSON.parse(localStorage.getItem('tradingJournalV1')||'{}');records=migrate(old);persist()}catch(e){records={}}}
+function persist(){localStorage.setItem('tradingJournalCalendarV2',JSON.stringify(records))}
+function monthDays(){let y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1,12),start=(first.getDay()+6)%7;return {y,m,start,count:new Date(y,m+1,0).getDate()}}
+function renderCalendar(){let {y,m,start,count}=monthDays();$('monthLabel').textContent=new Date(y,m,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});let html='';let total=Math.ceil((start+count)/7)*7;
+for(let i=0;i<total;i++){let d=new Date(y,m,1-start+i,12),k=key(d),r=records[k]||{},has=r.result!==undefined&&r.result!=='';let v=Number(r.result)||0,cls='calday'+(d.getMonth()!==m?' out':'')+(key(d)===key(new Date())?' today':'')+(key(d)===key(selected)?' selected':'');let dot=has?(v>0?'win':v<0?'loss':''):(Object.values(r).some(x=>String(x||'').trim())?'note':'');let amount=has?`<div class="amount ${v>0?'positive':v<0?'negative':''}">${esc(fmt(v))}</div>`:'';let mark=dot?`<div class="mark"><i class="dot ${dot}"></i>${has?(v>0?'Lucro':v<0?'Prejuízo':'Zerado'):'Anotação'}</div>`:'<div class="mark">+ Adicionar</div>';html+=`<button class="${cls}" data-date="${k}"><span class="num">${d.getDate()}</span>${amount}${mark}</button>`}
+$('calendar').innerHTML=html;$('calendar').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=parseKey(b.dataset.date);loadEditor();renderCalendar();$('editor').scrollIntoView({behavior:'smooth',block:'start'})})}
+function loadEditor(){let k=key(selected),r=records[k]||{};$('selectedLabel').textContent=selected.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});fields.forEach(id=>$(id).value=r[id]??'');$('savedState').textContent=Object.values(r).some(v=>String(v||'').trim())?'Registro existente':'Novo registro'}
+function saveDay(){let r={};fields.forEach(id=>r[id]=$(id).value);records[key(selected)]=r;persist();renderCalendar();renderStats();$('savedState').textContent='Salvo neste aparelho ✓'}
+function clearDay(){if(!confirm('Apagar o registro deste dia?'))return;delete records[key(selected)];persist();loadEditor();renderCalendar();renderStats()}
+function renderStats(){let {y,m}=monthDays(),items=Object.entries(records).filter(([k])=>{let d=parseKey(k);return d.getFullYear()===y&&d.getMonth()===m}),vals=items.map(([,r])=>Number(r.result)||0),sum=vals.reduce((a,b)=>a+b,0),wins=vals.filter(v=>v>0).length,losses=vals.filter(v=>v<0).length;$('monthly').textContent=fmt(sum);$('monthly').className='value '+(sum>0?'positive':sum<0?'negative':'');let all=Object.values(records).reduce((s,r)=>s+(Number(r.result)||0),0);$('balance').textContent=fmt(all);$('wins').textContent=wins;$('losses').textContent=losses;draw()}
+function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let {y,m,count}=monthDays(),vals=[],s=0;for(let i=1;i<=count;i++){let v=Number((records[key(new Date(y,m,i,12))]||{}).result)||0;s+=v;vals.push(s)}let min=Math.min(0,...vals),max=Math.max(0,...vals);if(max===min){max+=1;min-=1}let p={l:70,r:25,t:20,b:35},cw=w-p.l-p.r,ch=h-p.t-p.b;ctx.font='12px system-ui';ctx.strokeStyle='#e8edf2';ctx.fillStyle='#758195';for(let j=0;j<5;j++){let v=min+(max-min)*j/4,yy=p.t+ch-(v-min)/(max-min)*ch;ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);ctx.stroke();ctx.fillText(fmt(v),5,yy+4)}let pts=vals.map((v,i)=>({x:p.l+cw*(i/Math.max(1,count-1)),y:p.t+ch-(v-min)/(max-min)*ch}));ctx.strokeStyle='#138a68';ctx.lineWidth=3;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();pts.forEach(q=>{ctx.fillStyle='#138a68';ctx.beginPath();ctx.arc(q.x,q.y,2.8,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#65748a';[1,Math.ceil(count/4),Math.ceil(count/2),Math.ceil(3*count/4),count].forEach(day=>ctx.fillText(String(day),p.l+cw*((day-1)/Math.max(1,count-1))-4,h-10))}
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);selected=new Date(view.getFullYear(),view.getMonth(),1,12);renderCalendar();loadEditor();renderStats()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);selected=new Date(view.getFullYear(),view.getMonth(),1,12);renderCalendar();loadEditor();renderStats()};
+$('today').onclick=()=>{view=new Date();selected=new Date();renderCalendar();loadEditor();renderStats()};
+$('saveDay').onclick=saveDay;$('clearDay').onclick=clearDay;
+$('currency').onchange=()=>{currency=$('currency').value;$('currencyLabel').textContent=currency;renderCalendar();renderStats()};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-meu-diario-trading.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!obj||typeof obj!=='object')throw 0;records=obj;persist();renderCalendar();loadEditor();renderStats();alert('Backup importado!')}catch(e){alert('Arquivo de backup inválido.')}};
+load();currency=$('currency').value;$('currencyLabel').textContent=currency;renderCalendar();loadEditor();renderStats();
+</script></body></html>
